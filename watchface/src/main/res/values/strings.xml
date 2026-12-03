@@ -1,0 +1,45 @@
+<resources>
+    <string name="watch_face_name">Meridian</string>
+
+    <!-- Setting: latitude used for sunrise and sunset. Auto takes the reference city of
+         the device time zone, because a watch face cannot read the location itself. -->
+    <string name="config_latitude">Latitude</string>
+    <string name="latitude_auto">Auto (time zone city)</string>
+    <string name="latitude_nordic">Nordic (60° N)</string>
+    <string name="latitude_northern">Northern (55° N)</string>
+    <string name="latitude_mid">Mid (45° N)</string>
+    <string name="latitude_subtropical">Subtropical (25° N)</string>
+    <string name="latitude_equator">Equator (0°)</string>
+    <string name="latitude_south_subtropical">Subtropical (25° S)</string>
+    <string name="latitude_south_mid">Mid (40° S)</string>
+
+    <!-- Setting: clock time at which the sun is highest -->
+    <string name="config_solar_noon">Solar noon</string>
+    <string name="solar_noon_auto">Auto (time zone city)</string>
+    <string name="solar_noon_minus">11:00 (−1 h)</string>
+    <string name="solar_noon_zero">12:00</string>
+    <string name="solar_noon_plus">13:00 (+1 h)</string>
+
+    <!-- Setting: sky palette -->
+    <string name="config_style">Style</string>
+    <string name="style_vivid">Vivid</string>
+    <string name="style_muted">Muted</string>
+    <string name="style_mono">Mono</string>
+
+    <!-- Setting: sunrise-to-sunset arc and its tick marks -->
+    <string name="config_show_arc">Sun arc</string>
+
+    <!-- Setting: take the next sunrise or sunset from the system Sunrise/Sunset
+         complication, which knows the watch's real location. Off: the time zone city or
+         the manual settings alone. -->
+    <string name="config_real_sun">Real sunrise and sunset</string>
+    <!-- Moving clouds, fog, wind, rain, snow and lightning for the current weather -->
+    <string name="config_weather_motion">Weather motion</string>
+
+    <!-- Complication slots -->
+    <string name="slot_top">Top complication</string>
+    <string name="slot_bottom_left">Bottom left complication</string>
+    <string name="slot_bottom_right">Bottom right complication</string>
+    <!-- Hidden slot that feeds the face the real sunrise and sunset; never shown to the user -->
+    <string name="slot_sun_feed">Sunrise and sunset</string>
+</resources>

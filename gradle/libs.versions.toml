@@ -1,0 +1,8 @@
+[versions]
+agp = "9.6.0-alpha07"
+
+[libraries]
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+

@@ -1,0 +1,47 @@
+Meridian is a watch face for Wear OS whose sky follows the sun. Glance at your wrist and you see roughly what you would see through the window: dawn, daylight, golden hour, dusk or stars, with today's weather drifting across it.
+
+A SKY THAT CHANGES ALL DAY
+• Six sky colours fade into one another: night, first light, sunrise, day, golden hour and dusk.
+• The sun travels along an arc from sunrise to sunset, so you can see how much daylight is left.
+• After dusk the stars come out and the moon shows tonight's phase.
+
+YOUR REAL SUNRISE AND SUNSET
+• The two times beside the top complication are today's sunrise and sunset.
+• They are read from your watch's own Sunrise and sunset data, for the place where you are. There is nothing to set up and no phone app to install.
+• Where the watch has no sunrise data, Meridian works the times out from your time zone, and you can fine-tune them with the Latitude and Solar noon settings.
+
+WEATHER YOU CAN SEE
+• Clear, partly cloudy, cloudy, fog, mist, wind, rain, sleet, snow and thunderstorms each have their own look.
+• Clouds, fog and wind drift sideways. Rain and snow fall, lighter or heavier with the chance of precipitation. Thunderstorms flash.
+• Text stays easy to read in every sky and every weather.
+• Weather motion can be switched off if you prefer a still face.
+
+MADE TO BE USED
+• Large digital time and date, in 12 or 24 hour format.
+• Three complication slots: one at the top and two at the bottom. Use them for weather, steps, heart rate, battery, your next event or anything else your watch offers.
+• Three styles: Vivid, Muted and Mono.
+• The sun arc can be hidden.
+• An always-on ambient mode that lights only a thin outline of the time, to save power.
+
+LIGHT ON THE BATTERY
+• Built with the Watch Face Format, so the watch itself draws the face. There is no code running in the background.
+• The face redraws once a minute while the weather is still, and only animates while the screen is on.
+
+PRIVATE BY DESIGN
+• No account, no ads, no analytics.
+• The watch face asks for no permissions and has no access to the internet. It collects nothing and sends nothing.
+
+SETTINGS
+Touch and hold the watch face, then tap Edit:
+• Style: Vivid, Muted or Mono
+• Complications: top, bottom left, bottom right
+• Sun arc: on or off
+• Real sunrise and sunset: on or off
+• Weather motion: on or off
+• Latitude and Solar noon: only used when real sunrise and sunset data is not available
+
+GOOD TO KNOW
+• Requires Wear OS 6 or later. This is a Wear OS watch face only; there is no phone app.
+• Weather comes from the weather service on your watch. If the watch has no weather data, the face shows the plain sky.
+• Sunrise and sunset come from your watch, which needs location to be switched on. Your watch gives out one of the two at a time. Until it has given both, for example on the first day after installing or after a restart, the other one is an estimate and is drawn dimmed.
+• Wear OS is a trademark of Google LLC.
