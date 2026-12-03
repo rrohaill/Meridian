@@ -8,8 +8,8 @@ written in the Watch Face Format (WFF) version 4: declarative XML only, no Kotli
 ![Preview](watchface/src/main/res/drawable/preview.png)
 
 The face lives in `watchface/src/main/res`: `raw/watchface.xml`, `xml/watch_face_info.xml`,
-`drawable/preview.png` and `values/strings.xml`. `watchface.xml` is generated, see
-[Tools](#tools). Earlier screenshots are in `docs/screenshots`. Everything for the Google
+`drawable/preview.png` and `values/strings.xml`, plus a vector app icon in `mipmap-anydpi`
+and `drawable`. `watchface.xml` is generated, see [Tools](#tools). Earlier screenshots are in `docs/screenshots`. Everything for the Google
 Play listing, the signed bundle and the upload steps are in [`play-store`](play-store/README.md).
 
 ## Settings
@@ -59,8 +59,8 @@ that is fixed to that complication and reads the time out of it.
 | | Source | Accuracy |
 | --- | --- | --- |
 | Next sunrise or sunset | the complication | the same minute as the system |
-| The other one, once it has been on show | remembered from when it was | the same minute; before dawn it is yesterday's sunset, up to 3 minutes from today's |
-| The other one, on the first day | estimated, label drawn at 55% | see the table below |
+| The other one, once it has been on show for half an hour | remembered from when it was | the same minute; before dawn it is yesterday's sunset, up to 3 minutes from today's |
+| The other one, until then | estimated, label drawn at 55% | see the table below |
 | Without the complication | time zone city, see [The model](#the-model) | see [Accuracy](#accuracy) |
 
 - **Both labels and both ticks use these times**, and so do the sky, the arc and the sun.
@@ -69,8 +69,8 @@ that is fixed to that complication and reads the time out of it.
   when the complication moves on, that `Reference` keeps the last value. So this
   morning's sunrise stays known all day, and this evening's sunset all night.
 - **The first day.** After the face is installed, restarted or the watch rebooted, nothing
-  is remembered yet. Until the other event has been on show once, at most a day, it is
-  estimated from the one that is, and its label is dimmed to say so.
+  is remembered yet. Until the other event has been on show for half an hour, which takes
+  at most a day, it is estimated from the one that is, and its label is dimmed to say so.
 - **Day and night.** The complication shows the next event. With a sunset on show it is
   day and the sun is drawn; with a sunrise on show it is night and the stars and moon
   are, however many hours ahead that sunrise is.
@@ -130,9 +130,10 @@ latitudes.
 
 - **Remembering is not promised by the format.** The WFF reference warns that a
   `Reference` that reads itself may be "updated only once". On the runtime that was
-  tested, API 37, it is updated every frame and keeps its value, which is what the face
-  needs. A second memory of the same kind is rewritten every minute as a check. If it
-  ever falls behind the clock the face stops trusting what it remembers and uses the
+  tested, API 37, it is worked out again whenever something else it reads changes, such
+  as the clock or the complication, and keeps its value in between, which is what the
+  face needs. A second memory of the same kind is rewritten every minute as a check. If
+  it ever falls behind the clock the face stops trusting what it remembers and uses the
   estimate.
 - **The text has to look like a time.** `15:32`, `3:32PM`, `3:32 PM` and `3:32 p.m.` are
   read. A language that puts the half-day marker before the digits is not, and the face
@@ -345,7 +346,13 @@ the moving shapes. Turn the setting off to get the first row back.
 
 ```shell
 ./gradlew :watchface:assembleDebug        # watchface/build/outputs/apk/debug/watchface-debug.apk
+./gradlew :watchface:bundleRelease        # watchface/build/outputs/bundle/release/watchface-release.aab
 ```
+
+The release build is signed when `keystore.properties` exists in the project root, with
+`storeFile`, `storePassword`, `keyAlias` and `keyPassword`. That file and the keystore are
+not in the repository. Without them the release build is left unsigned. Publishing is
+described in [`play-store/README.md`](play-store/README.md).
 
 The validators come from <https://github.com/google/watchface>. Build them once:
 
@@ -401,16 +408,20 @@ font.
 
    ```shell
    adb shell settings put global auto_time 0
-   adb shell cmd alarm set-time 1796109600000   # 1 December 2026, 08:20:00 in Stockholm
+   adb shell cmd alarm set-time 1796107800000   # 1 December 2026, 07:50:00 in Stockholm
+   adb shell cmd alarm set-time 1796109600000   # a few seconds later: 08:20:00
    ```
 
-   On that morning the sunrise label reads 08:30 and the sun appears at the sunrise tick at
-   08:30. After it, the sunset label reads 15:32 and the sunrise label keeps 08:30. An image
-   with root can use `adb shell date` instead.
+   The two steps matter. A time is remembered only after it has been on show for half an
+   hour, and a jump of the clock counts as time passed. On that morning the sunrise label
+   reads 08:30 and the sun appears at the sunrise tick at 08:30. After it, the sunset label
+   reads 15:32 and the sunrise label keeps 08:30. With a single jump to 08:20 the sunrise
+   label turns into the dimmed estimate instead. An image with root can use
+   `adb shell date`.
 5. To see every weather condition move without waiting for the real forecast, build a
-   demo face. It ignores the real weather, shows condition `[MINUTE] % 16`, treats 08:00
-   to 16:00 as day, and turns the real sunrise and sunset off. Set the clock to minute 0
-   to 15 to pick a condition:
+   demo face. It ignores the real weather, shows condition `[MINUTE] % 16`, and turns the
+   real sunrise and sunset off, so day and night follow the model for the zone city. Set
+   the clock to a minute whose remainder by 16 is the condition you want:
 
    ```shell
    python3 tools/generate_watchface.py --demo-weather      # or --demo-weather=9 to pin one
@@ -437,11 +448,12 @@ font.
 
 ## Tools
 
-All three scripts use only the Python standard library.
+The scripts use only the Python standard library. `wff_preview.py` and `store_graphics.py`
+also call Google Chrome and ImageMagick to draw pictures.
 
 ```shell
 python3 tools/generate_watchface.py     # rewrites res/raw/watchface.xml
-python3 tools/wff_preview.py check      # all seven groups of checks; takes about ten minutes
+python3 tools/wff_preview.py check      # all seven groups of checks; takes about five minutes
 python3 tools/wff_preview.py check --only real          # one group: sun, layers, real, forecast, motion, contrast, ambient
 python3 tools/wff_preview.py render --tz Asia/Tokyo --date 2026-06-21 --time 18:40 --weather 6 --out /tmp/face.png
 python3 tools/wff_preview.py render --place 57.71,11.97 --date 2026-12-01 --time 12:00 --out /tmp/gothenburg.png
@@ -452,14 +464,18 @@ python3 tools/update_timezones.py <tzdata>/zone.tab <tzdata>/backward        # r
 ```
 
 - **Edit the generator, not the XML.** Colours, keyframes, speeds and layout are constants
-  at the top of the script. `watchface.xml` is about 450 KB: 160 KB of weather motion, three
+  at the top of the script. `watchface.xml` is about 410 KB: 165 KB of weather motion, three
   copies of the 20 KB time zone table, and the rest scene.
 - **`Reference`s are one frame late per level.** The runtime reads a `Reference` one drawn
-  frame after it is written, and a still face is drawn once a minute. The zone tables, the
-  times of sunrise and sunset and the hours since each are `Reference`s, four levels deep.
-  The first three change twice a day at most. Only the last follows the clock, so the sky
-  of a still face is at most a minute behind, and the sun's position on the arc, which is
-  written out in full, is not behind at all.
+  frame after it is written, and a still face is drawn once a minute. The face has 20,
+  six levels deep: the complication's time and the zone tables; how long that time has
+  been on show; whether that is long enough; the remembered sunrise and sunset; the two
+  times in use; and the hours since each. The sky's own path is short. The times in use
+  read the complication's time directly, so a new sunrise or sunset reaches the labels one
+  frame later and the sky two. The longer path only delays remembering by a few frames.
+  The hours since sunrise and sunset follow the clock, so the sky of a still face is at
+  most a minute behind, and the sun's position on the arc, which reads the clock itself,
+  is not behind at all.
 - **Every weather source is read by a part that is always there.** The Wear OS runtime,
   as of API 37, adds a weather source to a `HashMap` the first time an expression asks for
   it, removes it when the last one lets go, and walks that map on every frame. A part inside a
@@ -566,6 +582,9 @@ Seen on the same emulator on 3 December 2026, after the sample time fix:
 - Two trips through the settings screen, in which the hidden copy was given `6:32PM`
   both times, left both labels as they were. Before the fix one trip turned the sunset
   label into 18:32.
+- The signed release build, installed in place of the debug one at midday: load time
+  58 ms, sunset 15:30 from the complication, sunrise 08:21 dimmed, as it should be on a
+  fresh install.
 
 Seen on a Pixel Watch 5 (API 37) on 1 December 2026 with this version 4 face, at 15:36,
 four minutes after sunset:
@@ -597,9 +616,9 @@ Not verified:
 
 - **The sample time fix on the watch.** It was checked on the desktop and on the
   emulator. The watch was not reachable afterwards, so the fixed face has not run there.
-- **A day on the watch.** The version 4 face was seen there once, at dusk. The pause at
-  the minute and the sunset label turning exact after the next sunrise were not watched
-  there.
+- **A day on the watch.** The version 4 face was seen there twice, at dusk and half an
+  hour later, both before the fix. The pause at the minute and the sunset label turning
+  exact the next day were not watched there.
 - **Wear OS 6 itself.** The format version asks for API 36. Everything here was seen on
   API 37.
 - **A whole day of remembering.** The memory was seen to hold across clock jumps, two
